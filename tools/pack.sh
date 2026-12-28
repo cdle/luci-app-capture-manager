@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-version=0.2.15-r1
+version=0.2.16-r1
 mkdir -p out backend/usr/sbin backend/etc/config backend/etc/init.d backend/usr/libexec/rpcd \
   frontend/www translation/usr/lib/lua/luci/i18n translation/etc/uci-defaults
 cp service backend/usr/sbin/capture-manager

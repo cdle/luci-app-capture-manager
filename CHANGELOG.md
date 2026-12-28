@@ -1,3 +1,7 @@
+## 0.2.16-r1 - 2026-12-28
+
+- Binary response bodies no longer fail flow storage (valid-UTF8 rendering); header limit 16 KiB to 64 KiB; stored body sample 8 KiB to 1 MiB.
+
 ## 0.2.15-r1 - 2026-12-28
 
 - HTTP/2 on both sides of the interceptor (ALPN h2), matching mitmproxy; fixes apps whose search/streaming responses hang over HTTP/1.1.

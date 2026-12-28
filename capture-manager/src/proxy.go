@@ -29,8 +29,8 @@ const (
 	upstreamTimeout     = 8 * time.Second
 	requestTimeout      = 30 * time.Second
 	idleTimeout         = 75 * time.Second
-	headerLimit         = 16 << 10
-	bodyLimit           = 8192
+	headerLimit         = 64 << 10
+	bodyLimit           = 1 << 20
 	bodyStoreLimit      = 1 << 20
 	maxRecordSize       = (1 << 14) + 2048
 )

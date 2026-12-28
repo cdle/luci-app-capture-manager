@@ -335,6 +335,10 @@ func (db *store) flows(ctx context.Context, args request) ([]flow, error) {
 }
 
 func (db *store) insertFlow(ctx context.Context, item *flow) error {
+	// Binary bodies must not fail the insert (and skip scripts): store a
+	// valid-UTF8 rendering, like mitmproxy showing raw bytes lossily.
+	item.RequestBody = strings.ToValidUTF8(item.RequestBody, "�")
+	item.ResponseBody = strings.ToValidUTF8(item.ResponseBody, "�")
 	requestHeaders, _ := json.Marshal(item.RequestHeaders)
 	responseHeaders, _ := json.Marshal(item.ResponseHeaders)
 	return db.QueryRowContext(ctx, `INSERT INTO flows

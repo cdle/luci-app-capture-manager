@@ -1,0 +1,12 @@
+{
+  "name": "capture-manager-openwrt-tools",
+  "private": true,
+  "description": "Lint and test tooling for the OpenWrt Capture Manager package",
+  "scripts": {
+    "lint:js": "node tools/lint-js.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5"
+  }
+}

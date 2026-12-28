@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: capture-manager/src/go.sum
+      - name: Vet and test
+        run: CM_TEST_PG_PORT=55432 sh tools/verify.sh
+      - name: Sensitive-value audit
+        run: sh tools/audit-sensitive.sh
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save eslint@9.39.5 @eslint/js@9.39.5
+      - run: node tools/lint-js.mjs
+  build:
+    runs-on: ubuntu-24.04
+    needs: [go, lint]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Build APK packages
+        run: |
+          sh tools/build-apk.sh arm64
+          sh tools/build-apk.sh amd64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-manager-apks
+          path: dist/current

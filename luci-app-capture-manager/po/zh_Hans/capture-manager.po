@@ -1,0 +1,647 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Capture Manager"
+msgstr "Capture Manager"
+
+msgid "Default off. Captures only configured device domains."
+msgstr "默认关闭。只抓取已配置设备与域名。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Open panel"
+msgstr "打开面板"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Scripts"
+msgstr "脚本"
+
+msgid "Flow records"
+msgstr "抓包记录"
+
+msgid "Script runs"
+msgstr "运行记录"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Loading…"
+msgstr "正在读取…"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "未运行"
+
+msgid "Paused"
+msgstr "已暂停"
+
+msgid "Revision"
+msgstr "配置版本"
+
+msgid "Local port"
+msgstr "本机端口"
+
+msgid "Restart required"
+msgstr "需重启服务"
+
+msgid "Enable the service in LuCI to manage devices and scripts."
+msgstr "请先在 LuCI 中启用服务，再管理设备和脚本。"
+
+msgid "Service did not respond."
+msgstr "服务没有响应。"
+
+msgid "Write access required."
+msgstr "需要写入权限。"
+
+msgid "Read-only access. Contact an administrator to change settings."
+msgstr "当前只有读取权限。如需更改设置，请联系管理员。"
+
+msgid "Service settings"
+msgstr "服务设置"
+
+msgid "Save settings"
+msgstr "保存设置"
+
+msgid "Restart service"
+msgstr "重启服务"
+
+msgid "Enable capture service"
+msgstr "启用抓包服务"
+
+msgid "Panel and MCP port"
+msgstr "面板与 MCP 端口"
+
+msgid "Retention in days (1–3650)"
+msgstr "记录保留天数（1–3650）"
+
+msgid "Storage"
+msgstr "存储引擎"
+
+msgid "Absolute SQLite path"
+msgstr "SQLite 绝对路径"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "Database port"
+msgstr "数据库端口"
+
+msgid "Dedicated database"
+msgstr "独立数据库"
+
+msgid "Database user"
+msgstr "数据库账号"
+
+msgid "Database secret"
+msgstr "数据库密码"
+
+msgid "Already set; leave blank to keep"
+msgstr "已设置，留空不变"
+
+msgid "Not set"
+msgstr "未设置"
+
+msgid "TLS verification"
+msgstr "TLS 校验"
+
+msgid "Verify certificate and hostname"
+msgstr "校验证书与主机名"
+
+msgid "Off (isolated tests only)"
+msgstr "关闭（仅限隔离测试）"
+
+msgid "Require LuCI login for panel and MCP Bearer token"
+msgstr "面板使用 LuCI 会话登录，MCP 使用 Bearer Token 鉴权"
+
+msgid "MCP Bearer token (at least 12 bytes)"
+msgstr "MCP Bearer Token（至少 12 字节）"
+
+msgid "When enabled, the panel requires a valid LuCI sysauth session with capture-manager ACL access, while MCP requires Authorization: Bearer <token>. These credentials do not substitute for each other."
+msgstr "开启后，面板需要具有 capture-manager ACL 权限的有效 LuCI sysauth 会话，MCP 需要 Authorization: Bearer <token>；两种凭据不能互相替代。"
+
+msgid "Warning: disabling authentication exposes the panel, flows (including cookies) and script editing to anyone who can reach the management port. Only disable this on an isolated test network."
+msgstr "警告：关闭鉴权后，能访问管理端口的任何人都可以打开面板、查看 flow（含 Cookie）并编辑脚本。仅在隔离测试网络中关闭。"
+
+msgid "Generate creates a new 64-character token. Copy it before saving; leaving the field blank keeps the current token. Saving a new token rotates MCP access immediately; update MCP clients."
+msgstr "点击“生成”会创建新的 64 位十六进制 token。保存前请先复制；留空表示保留当前 token。保存新 token 后 MCP 访问立即轮换，请同步更新 MCP 客户端。"
+
+msgid "No MCP token is configured; /mcp requests are rejected with 401 until you generate or enter a token. The panel still requires LuCI login."
+msgstr "尚未配置 MCP Token；配置前所有 /mcp 请求都会返回 401 拒绝。面板仍要求 LuCI 登录。"
+
+msgid "Generate MCP token"
+msgstr "生成 MCP Token"
+
+msgid "Download database CA certificate"
+msgstr "下载数据库 CA 证书"
+
+msgid "Download capture CA certificate"
+msgstr "下载抓包 CA 证书"
+
+msgid "Enable actual capture (DNAT and TLS interception)"
+msgstr "启用实际抓包（DNAT 与 TLS 解密）"
+
+msgid "Capture off"
+msgstr "抓包已关闭"
+
+msgid "No capture CA certificate available. Start the service and refresh."
+msgstr "暂无可用抓包 CA 证书。请先启动服务并刷新。"
+
+msgid "No valid PostgreSQL CA certificate configured."
+msgstr "未配置有效的 PostgreSQL CA 证书。"
+
+msgid "The default /var directory may be volatile. For persistence, use a dedicated local mount."
+msgstr "默认目录 /var 可能在重启后清空。如需持久化，请使用本地挂载的独立目录。"
+
+msgid "Use an empty, dedicated database. Optional database trust anchor: /etc/capture-manager/postgres-ca.pem."
+msgstr "请使用独立空库。可选的数据库 CA 文件：/etc/capture-manager/postgres-ca.pem。"
+
+msgid "Loopback only. Port and database changes require a restart. Data is not migrated."
+msgstr "仅监听本机回环地址。更改端口或数据库后需重启服务，数据不会自动迁移。"
+
+msgid "Enter 1 to 3650 days."
+msgstr "保留天数应为 1 至 3650 之间的整数。"
+
+msgid "Enter a port from 1 to 65535."
+msgstr "端口应为 1 至 65535 之间的整数。"
+
+msgid "Restart the service with saved settings? Unsaved changes will be lost."
+msgstr "确定使用已保存的设置重启服务？未保存的修改将丢失。"
+
+msgid "Enter an absolute SQLite file path."
+msgstr "请输入 SQLite 文件的绝对路径。"
+
+msgid "Enter the server, database and user."
+msgstr "请填写有效的服务器、数据库名和账号。"
+
+msgid "The MCP bearer token needs at least 12 bytes."
+msgstr "MCP Bearer Token 至少需要 12 字节。"
+
+msgid "Service operation failed. Check the system log."
+msgstr "服务操作失败，请检查系统日志。"
+
+msgid "Change not confirmed. Refresh and check the system log."
+msgstr "尚未确认配置生效，请刷新并检查系统日志。"
+
+msgid "Service disabled. Other edits were not saved."
+msgstr "已停用服务，其他修改未保存。"
+
+msgid "Saved. Restart to change the port or database."
+msgstr "设置已保存。端口或数据库更改需重启服务后生效。"
+
+msgid "Service restarted."
+msgstr "服务已重启。"
+
+msgid "Cannot load the management interface."
+msgstr "无法加载管理界面。"
+
+msgid "Saved."
+msgstr "已保存。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete this item?"
+msgstr "确定删除此项？"
+
+msgid "Deleted."
+msgstr "已删除。"
+
+msgid "Add device"
+msgstr "添加设备"
+
+msgid "Edit device"
+msgstr "编辑设备"
+
+msgid "Add script"
+msgstr "添加脚本"
+
+msgid "Edit script"
+msgstr "编辑脚本"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Enabled"
+msgstr "启用"
+
+msgid "Disabled"
+msgstr "停用"
+
+msgid "Device IDs (blank for all)"
+msgstr "设备 ID（留空表示全部）"
+
+msgid "MAC addresses (comma-separated)"
+msgstr "MAC 地址（逗号分隔）"
+
+msgid "Capture domains (comma-separated)"
+msgstr "抓包域名（逗号分隔）"
+
+msgid "Only syntax is checked. Do not store secrets in scripts."
+msgstr "仅校验语法。请勿在脚本中保存密钥或凭据。"
+
+msgid "Use exact names or *.example.com patterns. Only listed MACs are redirected."
+msgstr "支持精确域名或 *.example.com 模式；仅重定向已列出的 MAC。"
+
+msgid "No configured devices."
+msgstr "尚未配置设备。"
+
+msgid "No saved scripts."
+msgstr "尚未保存脚本。"
+
+msgid "Device IDs"
+msgstr "设备 ID"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All domains"
+msgstr "全部域名"
+
+msgid "No domains"
+msgstr "未配置域名"
+
+msgid "Script ID"
+msgstr "脚本 ID"
+
+msgid "Exact domain"
+msgstr "精确域名"
+
+msgid "Search"
+msgstr "查询"
+
+msgid "Up to 50 recent records, in browser local time."
+msgstr "最多显示最近 50 条记录，时间为浏览器本地时间。"
+
+msgid "No matching records."
+msgstr "暂无匹配记录。"
+
+msgid "Record"
+msgstr "记录"
+
+msgid "Record details"
+msgstr "记录详情"
+
+msgid "Success"
+msgstr "成功"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "No output"
+msgstr "无输出"
+
+msgid "name must be 1–96 bytes"
+msgstr "名称长度应为 1 至 96 字节。"
+
+msgid "use up to 64 exact or *.example.com domain patterns"
+msgstr "最多允许 64 个精确域名或 *.example.com 模式。"
+
+msgid "invalid device creation or limit reached"
+msgstr "无法创建设备，请检查输入和设备数量（最多 256 个）。"
+
+msgid "device not found"
+msgstr "设备不存在。"
+
+msgid "remove the device from saved scripts first"
+msgstr "请先解除脚本与该设备的关联。"
+
+msgid "expected unique unicast MAC addresses"
+msgstr "请填写不重复的单播 MAC 地址。"
+
+msgid "MAC label already in use"
+msgstr "该 MAC 标签已被使用。"
+
+msgid "expected 1–8 MAC addresses"
+msgstr "请填写 1 至 8 个 MAC 地址。"
+
+msgid "script must be 1–32768 bytes"
+msgstr "脚本长度应为 1 至 32768 字节。"
+
+msgid "script syntax error"
+msgstr "脚本语法错误。"
+
+msgid "invalid script creation or limit reached"
+msgstr "无法创建脚本，请检查输入和脚本数量（最多 32 个）。"
+
+msgid "script not found"
+msgstr "脚本不存在。"
+
+msgid "missing code"
+msgstr "请输入脚本内容。"
+
+msgid "invalid device list"
+msgstr "设备 ID 列表无效。"
+
+msgid "capture management paused"
+msgstr "抓包管理已暂停。"
+
+msgid "capture service unavailable"
+msgstr "抓包服务不可用。"
+
+msgid "operation failed"
+msgstr "操作失败。"
+
+msgid "invalid UCI settings"
+msgstr "UCI 配置无效。"
+
+msgid "UCI unavailable"
+msgstr "UCI 不可用。"
+
+msgid "Domain suggestion presets (comma-separated)"
+msgstr "域名建议预设（逗号分隔）"
+
+msgid "Suggested domains shown in the device and script editors. They are only examples and never enable capture by themselves."
+msgstr "在设备和脚本编辑器中显示的域名建议。它们只是示例，本身不会启用抓包。"
+
+msgid "Choose a domain to add…"
+msgstr "选择要添加的域名…"
+
+msgid "Existing domains"
+msgstr "已有域名"
+
+msgid "Common presets"
+msgstr "常用预设"
+
+msgid "Recent flow hosts"
+msgstr "最近 flow 主机"
+
+msgid "No suggestions; type below"
+msgstr "暂无建议，请在下方手动输入"
+
+msgid "Domain suggestions"
+msgstr "域名建议"
+
+msgid "Pick a suggestion to append it, or type any domain in the field below."
+msgstr "点选建议即可追加，也可在下方输入任意域名。"
+
+msgid "Select a LAN device (optional)"
+msgstr "选择局域网设备（可选）"
+
+msgid "No DHCP leases or neighbors found; enter manually"
+msgstr "未发现 DHCP 租约或邻居，请手动输入"
+
+msgid "Unknown host"
+msgstr "未知主机"
+
+msgid "LAN device"
+msgstr "局域网设备"
+
+msgid "DHCP leases and neighbors are merged by MAC. Selecting a device fills its name and MAC; both remain editable."
+msgstr "DHCP 租约与邻居表按 MAC 合并。选择设备会自动填入名称与 MAC，仍可手动修改。"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "Capture"
+msgstr "抓包"
+
+msgid "MCP loopback port"
+msgstr "MCP 回环端口"
+
+msgid "The service only listens on 127.0.0.1. The former standalone panel port is closed; LuCI is the management interface."
+msgstr "服务仅监听 127.0.0.1。原独立面板端口已关闭，管理界面统一使用 LuCI。"
+
+msgid "Require MCP Bearer token"
+msgstr "要求 MCP Bearer Token"
+
+msgid "The LuCI page always requires a logged-in LuCI session with capture-manager ACL permission. This switch only controls the loopback /mcp endpoint, which requires Authorization: Bearer <token>; a LuCI session cannot substitute for the MCP token."
+msgstr "LuCI 页面始终要求已登录且具有 capture-manager ACL 权限的会话。此开关仅控制回环 /mcp 接口：开启后必须携带 Authorization: Bearer <token>，LuCI 会话不能替代 MCP Token。"
+
+msgid "Warning: disabling MCP authentication exposes flows (including cookies) and script editing to any local process that can reach the loopback MCP port. The LuCI page remains protected by LuCI login and ACL. Only disable this on an isolated test network."
+msgstr "警告：关闭 MCP 鉴权后，能访问回环 MCP 端口的本机进程都可读取 flow（含 Cookie）并编辑脚本。LuCI 页面仍受 LuCI 登录与 ACL 保护。仅在隔离测试网络中关闭。"
+
+msgid "No MCP token is configured; /mcp requests are rejected with 401 until you generate or enter a token."
+msgstr "尚未配置 MCP Token；配置前所有 /mcp 请求都会返回 401 拒绝。"
+
+msgid "Note (optional)"
+msgstr "备注（可选）"
+
+msgid "Available devices"
+msgstr "可用设备"
+
+msgid "JavaScript"
+msgstr "JavaScript"
+
+msgid "Host"
+msgstr "主机"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Method"
+msgstr "方法"
+
+msgid "Path"
+msgstr "路径"
+
+msgid "Status"
+msgstr "状态码"
+
+msgid "Decrypted"
+msgstr "已解密"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Fixture"
+msgstr "合成测试"
+
+msgid "Request headers"
+msgstr "请求头"
+
+msgid "Request body"
+msgstr "请求体"
+
+msgid "Response headers"
+msgstr "响应头"
+
+msgid "Response body"
+msgstr "响应体"
+
+msgid "Raw JSON"
+msgstr "原始 JSON"
+
+msgid "Device ID"
+msgstr "设备 ID"
+
+msgid "Limit"
+msgstr "条数上限"
+
+msgid "Enter a valid device ID."
+msgstr "请输入有效的设备 ID。"
+
+msgid "Full flow details (including cookies, headers and bodies) require write permission."
+msgstr "完整 flow 详情（含 Cookie、请求/响应头与正文）需要写权限。"
+
+msgid "View details"
+msgstr "查看详情"
+
+msgid "Enter a valid script ID."
+msgstr "请输入有效的脚本 ID。"
+
+msgid "Script run result and error details require write permission."
+msgstr "脚本运行结果与错误详情需要写权限。"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Read-only access. You can view status, settings (secrets hidden), device and script lists, and flow/run summaries. Full flow details, script source and editing require write permission."
+msgstr "只读权限：可查看状态、设置（敏感字段隐藏）、设备与脚本列表以及 flow/运行摘要；完整 flow 详情、脚本源码与编辑需要写权限。"
+
+msgid "CIDR capture is not supported; configure explicit domains"
+msgstr "不支持按 CIDR 抓包，请配置明确的域名。"
+
+msgid "note must be at most 256 bytes"
+msgstr "备注最多 256 字节。"
+
+msgid "MAC address already in use"
+msgstr "该 MAC 地址已被其他设备使用。"
+
+msgid "event not found"
+msgstr "未找到对应记录。"
+
+msgid "unknown operation"
+msgstr "不支持的操作。"
+
+msgid "invalid request"
+msgstr "请求无效。"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Capturing configured devices and domains only."
+msgstr "只抓已配置设备访问已配置域名时的数据。"
+
+msgid "Service is up but capture is off; no traffic is redirected."
+msgstr "服务已启动但抓包关闭，不会重定向任何流量。"
+
+msgid "Devices capturing"
+msgstr "抓包中的设备"
+
+msgid "Scripts enabled"
+msgstr "已启用脚本"
+
+msgid "Latest flow"
+msgstr "最近流量"
+
+msgid "None yet"
+msgstr "暂无"
+
+msgid "Recent script runs"
+msgstr "最近脚本运行"
+
+msgid "View flow records"
+msgstr "查看抓包记录"
+
+msgid "Getting started"
+msgstr "新设备接入"
+
+msgid "Add the device from the LAN list and choose the domains to capture."
+msgstr "从局域网设备列表添加设备，并选择要抓的域名。"
+
+msgid "Install the CA certificate on that device and trust it."
+msgstr "在该设备上安装 CA 证书并设为信任。"
+
+msgid "Open the captured app or site, then check flow records here."
+msgstr "打开要抓的 App 或网站，再回这里看抓包记录确认。"
+
+msgid "Latest flows"
+msgstr "最近抓包记录"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Disable"
+msgstr "停用"
+
+msgid "Enabled."
+msgstr "已启用。"
+
+msgid "Disabled."
+msgstr "已停用。"
+
+msgid "All devices"
+msgstr "全部设备"
+
+msgid "All scripts"
+msgstr "全部脚本"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Script"
+msgstr "脚本"
+
+msgid "Capture domains"
+msgstr "抓包域名"
+
+msgid "Type a domain and press Enter"
+msgstr "输入域名后按回车添加"
+
+msgid "Press Enter to add. Pasting a comma or space separated list splits automatically."
+msgstr "按回车添加；粘贴逗号或空格分隔的列表会自动拆开。"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Pick a suggestion to add it as a tag."
+msgstr "点选建议即可添加为标签。"
+
+msgid "No suggestions"
+msgstr "暂无建议"
+
+msgid "Domain suggestion presets"
+msgstr "域名建议预设"
+
+msgid "Shown as suggestions in the device and script editors."
+msgstr "会显示在设备和脚本编辑器的域名建议里。"
+
+msgid "Storage and retention"
+msgstr "存储与保留"
+
+msgid "MCP access"
+msgstr "MCP 访问"
+
+msgid "MAC addresses"
+msgstr "MAC 地址"
+
+msgid "Usually one. Press Enter to add another."
+msgstr "通常一个；按回车可再添加。"
+
+msgid "None selected means all devices."
+msgstr "都不选表示全部设备。"
+
+msgid "Start typing for suggestions. Press Enter to add; pasting a list splits automatically."
+msgstr "输入时会自动联想已有域名，点选即添加；按回车添加，粘贴列表自动拆开。"
+
+msgid "Usually one. Start typing to match a LAN device."
+msgstr "通常一个；输入时会自动联想局域网设备。"
+
+msgid "Shown as suggestions in the device and script editors. Start typing to match known domains."
+msgstr "会显示在设备和脚本编辑器的域名建议里；输入时自动联想已知域名。"
+
+msgid "Port and database changes require a restart; data is not migrated."
+msgstr "改端口或数据库需重启服务；数据不会自动迁移。"
+
+msgid "Listens on 127.0.0.1 only."
+msgstr "仅监听 127.0.0.1。"

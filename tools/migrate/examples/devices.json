@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "name": "example-client",
+    "note": "replace with reviewed device data",
+    "macs": ["aa:bb:cc:dd:ee:ff"],
+    "domains": ["service.example.com", "*.api.example.com"],
+    "enabled": true
+  }
+]

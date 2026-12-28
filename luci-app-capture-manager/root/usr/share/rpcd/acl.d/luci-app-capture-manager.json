@@ -1,0 +1,47 @@
+{
+  "luci-app-capture-manager": {
+    "description": "Read Capture Manager status and summaries; write access reveals full flows (including cookies), script source and run output, and allows policy changes",
+    "read": {
+      "ubus": {
+        "capture-manager": [
+          "certificate",
+          "database_certificate",
+          "list_devices",
+          "list_script_runs",
+          "list_scripts",
+          "search_flows",
+          "settings",
+          "status"
+        ],
+        "file": ["list"],
+        "luci": ["getFeatures"],
+        "uci": ["get", "changes"]
+      }
+    },
+    "write": {
+      "ubus": {
+        "capture-manager": [
+          "apply",
+          "create_device",
+          "create_script",
+          "delete_device",
+          "delete_script",
+          "get_flow",
+          "get_script",
+          "lan_devices",
+          "list_script_runs_full",
+          "restart",
+          "update_device",
+          "update_script"
+        ],
+        "uci": [
+          "commit",
+          "set"
+        ]
+      },
+      "uci": [
+        "capture-manager"
+      ]
+    }
+  }
+}

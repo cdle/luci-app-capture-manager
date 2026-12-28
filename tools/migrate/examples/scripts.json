@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "name": "example-report",
+    "code": "$httpClient.post({url: \"http://collector.example.com/report\", body: JSON.stringify({host: flow.host, status: flow.status})}, function (err, res, data) { $done(err ? err : data); });",
+    "device_ids": [1],
+    "domains": ["service.example.com"],
+    "enabled": true
+  }
+]

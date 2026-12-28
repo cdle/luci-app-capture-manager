@@ -1,0 +1,15 @@
+.DS_Store
+._*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+capture-manager/capture-manager
+capture-manager/src/capture-manager
+dist/*.tar.gz
+node_modules/
+package-lock.json
+tools/labctl/labctl
+tools/labserver/labserver
+evidence/
+REPORT.md
+BRIEF.md

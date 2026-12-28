@@ -1,0 +1,19 @@
+{
+  "admin/services/capture-manager": {
+    "title": "Capture Manager",
+    "order": 62,
+    "action": {
+      "type": "view",
+      "path": "capture-manager"
+    },
+    "auth": {
+      "methods": ["cookie:sysauth_https", "cookie:sysauth_http"],
+      "login": true
+    },
+    "depends": {
+      "acl": [
+        "luci-app-capture-manager"
+      ]
+    }
+  }
+}

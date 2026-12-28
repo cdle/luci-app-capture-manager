@@ -1,0 +1,66 @@
+#!/bin/sh /etc/rc.common
+
+START=96
+STOP=10
+USE_PROCD=1
+
+RUNTIME=/var/run/capture-manager
+
+remove_firewall() {
+	if [ -x /usr/sbin/capture-manager ]; then
+		/usr/sbin/capture-manager cleanup >/dev/null 2>&1 || :
+		return 0
+	fi
+	command -v nft >/dev/null 2>&1 && nft delete table inet capture_manager 2>/dev/null || :
+}
+
+start_service() {
+	[ "$(uci -q get capture-manager.main.enabled)" = "1" ] || return 0
+	mkdir -p "$RUNTIME"
+	chmod 0700 "$RUNTIME"
+	rm -f "$RUNTIME/guard.ready" "$RUNTIME/heartbeat"
+
+	procd_open_instance guard
+	procd_set_param command /usr/sbin/capture-manager guard
+	procd_set_param env GOMEMLIMIT=32MiB GOMAXPROCS=1
+	procd_set_param respawn 3600 5 3
+	procd_set_param term_timeout 5
+	procd_set_param stderr 1
+	procd_close_instance
+
+	procd_open_instance manager
+	procd_set_param command /usr/sbin/capture-manager serve
+	procd_set_param env GOMEMLIMIT=96MiB GOMAXPROCS=2 CM_GUARD=1
+	procd_set_param respawn 3600 5 3
+	procd_set_param term_timeout 48
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+# rc.common calls stop_service before procd_kill. Removing the plugin-owned nft
+# table first makes new connections take the direct route while accepted proxy
+# connections drain.
+stop_service() {
+	remove_firewall
+}
+
+reload_service() {
+	local enabled
+	enabled="$(uci -q get capture-manager.main.enabled)"
+	if [ "$enabled" = "1" ]; then
+		if procd_running capture-manager manager; then
+			procd_send_signal capture-manager manager HUP
+		else
+			start
+		fi
+	else
+		remove_firewall
+		procd_kill capture-manager manager
+		procd_kill capture-manager guard
+	fi
+}
+
+service_triggers() {
+	PROCD_RELOAD_DELAY=100
+	procd_add_reload_trigger capture-manager
+}

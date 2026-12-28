@@ -1,3 +1,7 @@
+## 0.2.12-r1 - 2026-12-28
+
+- Fix Settings tab crash ("{} is not iterable") when flattening domain suggestions.
+
 ## 0.2.11-r1 - 2026-12-28
 
 - LuCI: tag-style domain/MAC inputs with type-ahead suggestions, device

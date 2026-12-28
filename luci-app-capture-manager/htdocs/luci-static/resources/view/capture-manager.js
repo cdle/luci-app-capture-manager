@@ -330,8 +330,8 @@ function tagField(label, values, hint, placeholder, suggestions) {
 
 function flattenDomainSuggestions(groups) {
   const values = [];
-  for (const group of groups || [])
-    for (const value of group.domains || [])
+  for (const group of Object.values(groups || {}))
+    for (const value of group || [])
       values.push(value);
   return values;
 }

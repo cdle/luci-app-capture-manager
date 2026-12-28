@@ -13,6 +13,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httputil"
+
+	"golang.org/x/net/http2"
 	"os"
 	"strconv"
 	"strings"
@@ -89,9 +91,9 @@ func newTestProxyManager(state *engine, authority *certificateAuthority, logger 
 
 func proxyTransport(roots *x509.CertPool) *http.Transport {
 	return &http.Transport{
-		Proxy: nil, ForceAttemptHTTP2: false, MaxIdleConns: 64, MaxIdleConnsPerHost: 4,
+		Proxy: nil, ForceAttemptHTTP2: true, MaxIdleConns: 64, MaxIdleConnsPerHost: 4,
 		IdleConnTimeout: idleTimeout, TLSHandshakeTimeout: tlsHandshakeTimeout, ResponseHeaderTimeout: requestTimeout,
-		TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}},
+		TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12, NextProtos: []string{"h2", "http/1.1"}},
 		DialContext:     (&net.Dialer{Timeout: upstreamTimeout, KeepAlive: 30 * time.Second}).DialContext,
 	}
 }
@@ -348,7 +350,7 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 		return
 	}
 	wrapped := tls.Server(&prefixConn{Conn: incoming, prefix: payload, Reader: buffered},
-		&tls.Config{Certificates: []tls.Certificate{*certificate}, MinVersion: tls.VersionTLS12, NextProtos: []string{"http/1.1"}})
+		&tls.Config{Certificates: []tls.Certificate{*certificate}, MinVersion: tls.VersionTLS12, NextProtos: []string{"h2", "http/1.1"}})
 	if err := wrapped.HandshakeContext(context.Background()); err != nil {
 		manager.logger.Printf("selected handshake failed device=%d host=%s error=%v", item.ID, host, err)
 		return
@@ -356,8 +358,14 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 	_ = wrapped.SetDeadline(time.Time{})
 	transport := manager.transportFor(target, host)
 	defer transport.CloseIdleConnections()
+	handler := manager.interceptor(item, host, target, transport)
+	if wrapped.ConnectionState().NegotiatedProtocol == "h2" {
+		h2 := &http2.Server{IdleTimeout: idleTimeout, MaxReadFrameSize: headerLimit}
+		h2.ServeConn(wrapped, &http2.ServeConnOpts{Handler: handler})
+		return
+	}
 	server := &http.Server{
-		Handler:           manager.interceptor(item, host, target, transport),
+		Handler:           handler,
 		ReadHeaderTimeout: requestTimeout,
 		IdleTimeout:       idleTimeout,
 		MaxHeaderBytes:    headerLimit,

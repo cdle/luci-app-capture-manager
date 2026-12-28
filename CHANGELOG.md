@@ -1,3 +1,7 @@
+## 0.2.15-r1 - 2026-12-28
+
+- HTTP/2 on both sides of the interceptor (ALPN h2), matching mitmproxy; fixes apps whose search/streaming responses hang over HTTP/1.1.
+
 ## 0.2.14-r1 - 2026-12-28
 
 - Service/capture/storage status cards only show on the Overview tab.

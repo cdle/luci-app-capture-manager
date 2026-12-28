@@ -690,7 +690,7 @@ var rpcWriteSchema = map[string]map[string]string{
 	},
 	"delete_device": {"device_id": "Integer"},
 	"create_script": {
-		"name": "String", "code": "String", "device_ids": "String", "domains": "String", "enabled": "Boolean",
+		"name": "String", "code": "String", "device_ids": "String", "domains": "String", "enabled": "Boolean", "type": "String",
 	},
 	"update_script": {
 		"script_id": "Integer", "name": "String", "code": "String", "device_ids": "String",

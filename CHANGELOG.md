@@ -1,3 +1,7 @@
+## 0.2.18-r1 - 2026-12-28
+
+- Shadowrocket-style rewrite scripts: http-request/http-response types with $request/$response and $done({headers, body, url, status}); 3s timeout and 1 MiB cap, fail-open. Observe scripts unchanged.
+
 ## 0.2.17-r1 - 2026-12-28
 
 - IPv6 capture: ip6 DNAT rules, [::1] listeners, IPv6 original-destination and dual-stack upstream dial.

@@ -28,8 +28,8 @@ const api = {
   createDevice: declare('create_device', {name: null, note: null, macs: null, domains: null, cidrs: null, enabled: null}),
   updateDevice: declare('update_device', {device_id: null, name: null, note: null, macs: null, domains: null, cidrs: null, enabled: null}),
   deleteDevice: declare('delete_device', {device_id: null}),
-  createScript: declare('create_script', {name: null, code: null, device_ids: null, domains: null, enabled: null}),
-  updateScript: declare('update_script', {script_id: null, name: null, code: null, device_ids: null, domains: null, enabled: null}),
+  createScript: declare('create_script', {name: null, code: null, device_ids: null, domains: null, enabled: null, type: null}),
+  updateScript: declare('update_script', {script_id: null, name: null, code: null, device_ids: null, domains: null, enabled: null, type: null}),
   deleteScript: declare('delete_script', {script_id: null}),
   apply: declare('apply'),
   restart: declare('restart')
@@ -1024,6 +1024,16 @@ return view.extend({
       const suggestions = await loadSuggestions();
       const name = field(_('Name'), full.name);
       const enabled = field(_('Enabled'), full.enabled, 'checkbox');
+      const typeSelect = el('select');
+      for (const [value, label] of [['', _('Observe (run after capture)')],
+          ['http-request', 'http-request'], ['http-response', 'http-response']]) {
+        const option = el('option', label);
+        option.value = value;
+        option.selected = (full.type || '') === value;
+        typeSelect.append(option);
+      }
+      const scriptType = controlWrap(_('Script type'), typeSelect, null,
+        _('http-request/http-response scripts can rewrite data via $request/$response and $done({headers, body}), like Shadowrocket.'));
       const deviceChecks = el('div', null, 'cm-checks');
       const selectedDevices = new Set((full.device_ids || []).map(String));
       if (!suggestions.allDevices.length)
@@ -1048,7 +1058,7 @@ return view.extend({
       const domainPick = domainPicker(suggestions.domainGroups, domains.input, domains.add);
       const code = field(_('JavaScript'), full.code || '', 'textarea', {wide: true, rows: 16, monospace: true});
       const grid = group('cm-form',
-        name.wrap, enabled.wrap, deviceIds.wrap, domains.wrap, domainPick.wrap, code.wrap
+        name.wrap, enabled.wrap, scriptType.wrap, deviceIds.wrap, domains.wrap, domainPick.wrap, code.wrap
       );
       const save = async () => {
         const payload = {
@@ -1056,6 +1066,7 @@ return view.extend({
           enabled: enabled.input.checked,
           device_ids: deviceIds.input.value,
           domains: domains.input.value,
+          type: typeSelect.value,
           code: code.input.value
         };
         if (item) {

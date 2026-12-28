@@ -669,3 +669,12 @@ msgstr "设置 → 安全 → 加密与凭据 → 安装证书 → CA 证书。"
 
 msgid "Note: Android apps may not trust user-installed CAs by default."
 msgstr "注意：Android 应用默认可能不信任用户安装的 CA。"
+
+msgid "Script type"
+msgstr "脚本类型"
+
+msgid "Observe (run after capture)"
+msgstr "旁观（抓包后运行）"
+
+msgid "http-request/http-response scripts can rewrite data via $request/$response and $done({headers, body}), like Shadowrocket."
+msgstr "http-request/http-response 脚本可通过 $request/$response 和 $done({headers, body}) 改写数据，和小火箭一样。"

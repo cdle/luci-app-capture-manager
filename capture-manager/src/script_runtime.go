@@ -13,6 +13,7 @@ import (
 
 const (
 	scriptRunTimeout = 15 * time.Second
+	rewriteTimeout   = 3 * time.Second
 	scriptOutputSize = 2048
 	scriptStoreBytes = 4096
 	scriptStoreKeys  = 64
@@ -53,6 +54,11 @@ func scriptOutput(vm *goja.Runtime, value goja.Value, err error) (text, failure 
 }
 
 func (state *engine) run(parent context.Context, job script, event flow) error {
+	_, err := state.runDone(parent, job, event)
+	return err
+}
+
+func (state *engine) runDone(parent context.Context, job script, event flow) (map[string]any, error) {
 	ctx, cancel := context.WithTimeout(parent, scriptRunTimeout)
 	defer cancel()
 	vm := goja.New()
@@ -92,11 +98,23 @@ func (state *engine) run(parent context.Context, job script, event flow) error {
 	}
 	vm.Set("log", logCall)
 	vm.Set("console", map[string]any{"log": logCall, "warn": logCall, "error": logCall})
+	var doneValue map[string]any
 	vm.Set("$done", func(call goja.FunctionCall) goja.Value {
 		if len(call.Arguments) == 0 {
 			return goja.Undefined()
 		}
+		if exported, ok := call.Argument(0).Export().(map[string]any); ok {
+			doneValue = exported
+		}
 		return call.Argument(0)
+	})
+	vm.Set("$request", map[string]any{
+		"url": event.URL(), "method": event.Method, "headers": flattenHeaders(event.RequestHeaders),
+		"body": event.RequestBody,
+	})
+	vm.Set("$response", map[string]any{
+		"status": event.Status, "headers": flattenHeaders(event.ResponseHeaders),
+		"body": event.ResponseBody,
 	})
 	notify := func(call goja.FunctionCall) goja.Value {
 		parts := make([]string, 0, len(call.Arguments))
@@ -232,7 +250,15 @@ func (state *engine) run(parent context.Context, job script, event flow) error {
 	recordCtx, finish := context.WithTimeout(context.WithoutCancel(parent), 5*time.Second)
 	defer finish()
 	if !run.OK {
-		return state.db.record(recordCtx, run, nil)
+		return nil, state.db.record(recordCtx, run, nil)
 	}
-	return state.db.record(recordCtx, run, values)
+	return doneValue, state.db.record(recordCtx, run, values)
+}
+
+func flattenHeaders(headers map[string]string) map[string]string {
+	flat := make(map[string]string, len(headers))
+	for name, value := range headers {
+		flat[name] = value
+	}
+	return flat
 }

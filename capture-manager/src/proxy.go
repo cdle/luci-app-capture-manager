@@ -8,11 +8,13 @@ import (
 	"crypto/x509"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net"
 	"net/http"
 	"net/http/httputil"
+	"net/url"
 
 	"golang.org/x/net/http2"
 	"os"
@@ -467,6 +469,9 @@ func (manager *proxyManager) interceptor(item device, tlsHost, target string, tr
 				manager.recordFlow(&event)
 			})
 		}
+		if manager.engine.hasRewrite("http-request", item.ID, host) {
+			manager.rewriteRequest(item, host, scheme, incoming)
+		}
 		proxy := &httputil.ReverseProxy{
 			Transport: transport,
 			ErrorLog:  manager.logger,
@@ -484,6 +489,9 @@ func (manager *proxyManager) interceptor(item device, tlsHost, target string, tr
 					manager.errors.Add(1)
 					manager.logger.Printf("response decode failed device=%d error=%v", item.ID, err)
 					return err
+				}
+				if manager.engine.hasRewrite("http-response", item.ID, host) {
+					manager.rewriteResponse(item, host, incoming, response)
 				}
 				sample := response.ContentLength <= bodyStoreLimit
 				recorder := newRecordingBody(response.Body, func(body string) {
@@ -780,4 +788,94 @@ func relayBuffered(client net.Conn, clientReader io.Reader, upstream net.Conn) {
 	}()
 	<-finished
 	<-finished
+}
+
+// rewriteRequest runs http-request scripts synchronously (fail-open).
+func (manager *proxyManager) rewriteRequest(item device, host, scheme string, incoming *http.Request) {
+	var body []byte
+	if incoming.Body != nil && incoming.ContentLength >= 0 && incoming.ContentLength <= bodyStoreLimit {
+		body, _ = io.ReadAll(io.LimitReader(incoming.Body, bodyStoreLimit+1))
+		incoming.Body.Close()
+		if int64(len(body)) > bodyStoreLimit {
+			incoming.Body = io.NopCloser(bytes.NewReader(body))
+			return
+		}
+	}
+	event := newFlow(item.ID, host, incoming.Method, incoming.URL.RequestURI(), 0,
+		incoming.Header, http.Header{}, string(body), "")
+	event.Decrypted = scheme == "https"
+	done := manager.engine.rewriteScripts(incoming.Context(), "http-request", event)
+	if done == nil {
+		if body != nil {
+			incoming.Body = io.NopCloser(bytes.NewReader(body))
+			incoming.ContentLength = int64(len(body))
+		}
+		return
+	}
+	applyDoneToRequest(incoming, done, body)
+}
+
+func applyDoneToRequest(incoming *http.Request, done map[string]any, originalBody []byte) {
+	if headers, ok := done["headers"].(map[string]any); ok {
+		incoming.Header = http.Header{}
+		for name, value := range headers {
+			incoming.Header.Set(name, fmt.Sprint(value))
+		}
+	}
+	body := originalBody
+	if text, ok := done["body"].(string); ok {
+		body = []byte(text)
+	}
+	if body != nil {
+		incoming.Body = io.NopCloser(bytes.NewReader(body))
+		incoming.ContentLength = int64(len(body))
+		incoming.Header.Set("Content-Length", strconv.Itoa(len(body)))
+	}
+	if rawURL, ok := done["url"].(string); ok && rawURL != "" {
+		if parsed, err := url.Parse(rawURL); err == nil {
+			if parsed.Path != "" {
+				incoming.URL.Path = parsed.Path
+			}
+			incoming.URL.RawQuery = parsed.RawQuery
+		}
+	}
+}
+
+// rewriteResponse buffers up to 1 MiB, runs http-response scripts, fail-open.
+func (manager *proxyManager) rewriteResponse(item device, host string, incoming *http.Request, response *http.Response) {
+	if response.ContentLength > bodyStoreLimit {
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(response.Body, bodyStoreLimit+1))
+	response.Body.Close()
+	if err != nil || int64(len(body)) > bodyStoreLimit {
+		response.Body = io.NopCloser(bytes.NewReader(body))
+		return
+	}
+	event := newFlow(item.ID, host, incoming.Method, incoming.URL.RequestURI(), response.StatusCode,
+		incoming.Header, response.Header, "", string(body))
+	event.Decrypted = true
+	done := manager.engine.rewriteScripts(incoming.Context(), "http-response", event)
+	if done == nil {
+		response.Body = io.NopCloser(bytes.NewReader(body))
+		response.ContentLength = int64(len(body))
+		return
+	}
+	if headers, ok := done["headers"].(map[string]any); ok {
+		response.Header = http.Header{}
+		for name, value := range headers {
+			response.Header.Set(name, fmt.Sprint(value))
+		}
+	}
+	if text, ok := done["body"].(string); ok {
+		body = []byte(text)
+	}
+	if status, ok := done["status"].(float64); ok && int(status) >= 100 && int(status) < 600 {
+		response.StatusCode = int(status)
+		response.Status = fmt.Sprintf("%d %s", response.StatusCode, http.StatusText(response.StatusCode))
+	}
+	response.Header.Del("Content-Encoding")
+	response.Header.Set("Content-Length", strconv.Itoa(len(body)))
+	response.Body = io.NopCloser(bytes.NewReader(body))
+	response.ContentLength = int64(len(body))
 }

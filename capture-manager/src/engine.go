@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"sort"
 	"strconv"
@@ -34,7 +35,10 @@ type script struct {
 	DeviceIDs []int64  `json:"device_ids"`
 	Domains   []string `json:"domains"`
 	Enabled   bool     `json:"enabled"`
-	program   *goja.Program
+	// Type is "" (observe, run after capture), "http-request" or
+	// "http-response" (Shadowrocket-style rewrite in the forwarding path).
+	Type    string `json:"type,omitempty"`
+	program *goja.Program
 }
 
 type request struct {
@@ -47,6 +51,7 @@ type request struct {
 	Domains   *string `json:"domains"`
 	DeviceIDs *string `json:"device_ids"`
 	Code      *string `json:"code"`
+	Type      *string `json:"type"`
 	Enabled   *bool   `json:"enabled"`
 	Note      *string `json:"note"`
 	CIDRs     *string `json:"cidrs"`
@@ -245,6 +250,16 @@ func (state *engine) changeScript(ctx context.Context, args request) (any, error
 	if err := updateFields(args, &item.Name, &item.Enabled, &item.Domains); err != nil {
 		return nil, err
 	}
+	if args.Type != nil {
+		switch *args.Type {
+		case "", "observe":
+			item.Type = ""
+		case "http-request", "http-response":
+			item.Type = *args.Type
+		default:
+			return nil, invalid("invalid script type")
+		}
+	}
 	if args.Code != nil || item.program == nil {
 		if args.Code == nil {
 			return nil, invalid("missing code")
@@ -341,7 +356,7 @@ func (state *engine) applyScripts(ctx context.Context, event flow) {
 	scripts := ordered(state.scripts)
 	state.mu.RUnlock()
 	for _, job := range scripts {
-		if !job.Enabled || (len(job.DeviceIDs) > 0 && !slices.Contains(job.DeviceIDs, event.DeviceID)) ||
+		if job.Type != "" || !job.Enabled || (len(job.DeviceIDs) > 0 && !slices.Contains(job.DeviceIDs, event.DeviceID)) ||
 			(len(job.Domains) > 0 && !scriptDomainMatches(job.Domains, event.Host)) {
 			continue
 		}
@@ -385,4 +400,74 @@ func asJSON(value any) string {
 		return "null"
 	}
 	return string(data)
+}
+
+// rewriteScripts runs matching http-request/http-response scripts in order,
+// chaining each $done({...}) result into the next. Fail-open: a script that
+// errors or times out leaves the data unchanged.
+func (state *engine) rewriteScripts(ctx context.Context, kind string, event flow) map[string]any {
+	state.mu.RLock()
+	scripts := ordered(state.scripts)
+	state.mu.RUnlock()
+	var result map[string]any
+	for _, job := range scripts {
+		if job.Type != kind || !job.Enabled ||
+			(len(job.DeviceIDs) > 0 && !slices.Contains(job.DeviceIDs, event.DeviceID)) ||
+			(len(job.Domains) > 0 && !scriptDomainMatches(job.Domains, event.Host)) {
+			continue
+		}
+		runCtx, cancel := context.WithTimeout(ctx, rewriteTimeout)
+		done, err := state.runDone(runCtx, job, event)
+		cancel()
+		if err == nil && done != nil {
+			applyRewrite(&event, kind, done)
+			if result == nil {
+				result = map[string]any{}
+			}
+			for key, value := range done {
+				result[key] = value
+			}
+		}
+	}
+	return result
+}
+
+func (state *engine) hasRewrite(kind string, deviceID int64, host string) bool {
+	state.mu.RLock()
+	defer state.mu.RUnlock()
+	for _, job := range state.scripts {
+		if job.Type == kind && job.Enabled &&
+			(len(job.DeviceIDs) == 0 || slices.Contains(job.DeviceIDs, deviceID)) &&
+			(len(job.Domains) == 0 || scriptDomainMatches(job.Domains, host)) {
+			return true
+		}
+	}
+	return false
+}
+
+func applyRewrite(event *flow, kind string, done map[string]any) {
+	if headers, ok := done["headers"].(map[string]any); ok {
+		converted := make(map[string]string, len(headers))
+		for name, value := range headers {
+			converted[name] = fmt.Sprint(value)
+		}
+		if kind == "http-request" {
+			event.RequestHeaders = converted
+		} else {
+			event.ResponseHeaders = converted
+		}
+	}
+	if body, ok := done["body"].(string); ok {
+		if kind == "http-request" {
+			event.RequestBody = body
+		} else {
+			event.ResponseBody = body
+		}
+	}
+	if url, ok := done["url"].(string); ok && kind == "http-request" {
+		event.Path = url
+	}
+	if status, ok := done["status"].(float64); ok && kind == "http-response" {
+		event.Status = int(status)
+	}
 }

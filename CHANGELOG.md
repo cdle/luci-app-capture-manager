@@ -1,3 +1,7 @@
+## 0.2.19-r1 - 2026-12-28
+
+- Do not drop connections when SO_ORIGINAL_DST is refused (some IPv6 conntrack entries); fall back to dialing the SNI/Host name.
+
 ## 0.2.18-r1 - 2026-12-28
 
 - Shadowrocket-style rewrite scripts: http-request/http-response types with $request/$response and $done({headers, body, url, status}); 3s timeout and 1 MiB cap, fail-open. Observe scripts unchanged.

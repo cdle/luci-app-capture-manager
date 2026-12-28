@@ -110,8 +110,12 @@ func (manager *proxyManager) transport() *http.Transport {
 
 func (manager *proxyManager) transportFor(target, tlsHost string) *http.Transport {
 	transport := manager.transport()
-	transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
-		return (&net.Dialer{Timeout: upstreamTimeout, KeepAlive: 30 * time.Second}).DialContext(ctx, "tcp", target)
+	transport.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
+		destination := target
+		if destination == "" {
+			destination = addr
+		}
+		return (&net.Dialer{Timeout: upstreamTimeout, KeepAlive: 30 * time.Second}).DialContext(ctx, "tcp", destination)
 	}
 	if tlsHost != "" {
 		transport.TLSClientConfig = transport.TLSClientConfig.Clone()
@@ -329,15 +333,11 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 	if target == "" {
 		target, err = originalDestination(incoming)
 		if err != nil {
-			manager.errors.Add(1)
-			manager.logger.Printf("destination unavailable device=%d error=%v", item.ID, err)
-			return
+			// Some IPv6 conntrack entries refuse SO_ORIGINAL_DST. Do not
+			// drop the connection: fall back to dialing the SNI/Host name.
+			manager.logger.Printf("original destination unavailable device=%d error=%v, using host fallback", item.ID, err)
+			target = ""
 		}
-	}
-	if target == "" {
-		manager.errors.Add(1)
-		manager.logger.Printf("destination unavailable device=%d", item.ID)
-		return
 	}
 	_ = incoming.SetDeadline(time.Now().Add(tlsHandshakeTimeout))
 	buffered := bufio.NewReaderSize(incoming, 4096)
@@ -351,18 +351,18 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 	}
 	host, payload, err := readClientHello(buffered)
 	if err != nil || host == "" {
-		manager.forwardRaw(incoming, buffered, payload, target)
+		manager.forwardRaw(incoming, buffered, payload, target, host)
 		return
 	}
 	if !domainMatches(item.Domains, host) {
-		manager.forwardRaw(incoming, buffered, payload, target)
+		manager.forwardRaw(incoming, buffered, payload, target, host)
 		return
 	}
 	certificate, err := manager.authority.certificateFor(host)
 	if err != nil {
 		manager.errors.Add(1)
 		manager.logger.Printf("certificate unavailable device=%d host=%s error=%v", item.ID, host, err)
-		manager.forwardRaw(incoming, buffered, payload, target)
+		manager.forwardRaw(incoming, buffered, payload, target, host)
 		return
 	}
 	wrapped := tls.Server(&prefixConn{Conn: incoming, prefix: payload, Reader: buffered},
@@ -392,7 +392,7 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 func (manager *proxyManager) handleHTTP(connection net.Conn, reader *bufio.Reader, target string, item device) {
 	prefix, host, err := readHTTPHead(reader)
 	if err != nil || host == "" || !domainMatches(item.Domains, host) {
-		manager.forwardRaw(connection, reader, prefix, target)
+		manager.forwardRaw(connection, reader, prefix, target, host)
 		return
 	}
 	_ = connection.SetDeadline(time.Time{})
@@ -419,7 +419,10 @@ func (manager *proxyManager) serveTracked(server *http.Server, connection net.Co
 	}
 }
 
-func (manager *proxyManager) forwardRaw(connection net.Conn, reader *bufio.Reader, prefix []byte, target string) {
+func (manager *proxyManager) forwardRaw(connection net.Conn, reader *bufio.Reader, prefix []byte, target string, fallbackHost ...string) {
+	if target == "" && len(fallbackHost) > 0 && fallbackHost[0] != "" {
+		target = net.JoinHostPort(fallbackHost[0], "443")
+	}
 	upstream, err := net.DialTimeout("tcp", target, upstreamTimeout)
 	if err != nil {
 		manager.errors.Add(1)

@@ -72,7 +72,7 @@ socket 调用 `capture-manager`；MCP 客户端则直接访问 `127.0.0.1:18090/
 capture-manager/               # OpenWrt 后端包（Makefile、files/、Go src/）
 luci-app-capture-manager/      # LuCI JS 视图、菜单、ACL、中文 PO、Makefile
 tools/                         # 构建、测试、迁移、po2lmo（Apache-2.0）等
-dist/current/                  # 0.2.18-r1 构建包与 SHA256SUMS
+dist/current/                  # 0.2.19-r1 构建包与 SHA256SUMS
 evidence/                      # 验收日志与截图（不属于安装包）
 ```
 
@@ -90,9 +90,9 @@ OpenWrt 包签名流程。
 cd dist/current/aarch64_generic   # 或 x86_64
 sha256sum -c SHA256SUMS
 apk add --allow-untrusted \
-  ./capture-manager-0.2.18-r1.apk \
-  ./luci-app-capture-manager-0.2.18-r1.apk \
-  ./luci-i18n-capture-manager-zh-cn-0.2.18-r1.apk
+  ./capture-manager-0.2.19-r1.apk \
+  ./luci-app-capture-manager-0.2.19-r1.apk \
+  ./luci-i18n-capture-manager-zh-cn-0.2.19-r1.apk
 ```
 
 离线环境可使用 `--no-network --repositories-file /dev/null`；需要系统已有
@@ -321,7 +321,7 @@ CM_TEST_PG_PORT=55432 sh tools/verify.sh   # SQLite + PostgreSQL 原生测试
 
 QEMU_RESERVED_VA=64G node tools/smoke.mjs arm64
 node tools/smoke.mjs amd64
-CM_EVIDENCE_DIR="$PWD/evidence/luci-0.2.18" NODE_PATH=/path/to/playwright-core/node_modules \
+CM_EVIDENCE_DIR="$PWD/evidence/luci-0.2.19" NODE_PATH=/path/to/playwright-core/node_modules \
   node tools/luci-smoke.mjs
 
 DB=sqlite   sh tools/chain-e2e.sh
@@ -331,14 +331,14 @@ DB=postgres sh tools/chain-e2e.sh
 LuCI Chrome 冒烟测试会在隔离 OpenWrt rootfs 中安装最终 APK，写入测试 DHCP
 租约，打开中文页面，检查局域网设备自动填充、域名建议分组（已有域名/预设/
 最近 flow 主机）、预设保存生效、明暗主题切换、移动端无横向溢出、鉴权控件
-与配置保存确认；截图输出到 `evidence/luci-0.2.18/`。
+与配置保存确认；截图输出到 `evidence/luci-0.2.19/`。
 
 真实链路脚本在隔离 Docker/OpenWrt x86_64 rootfs 中安装 APK，创建 LAN/WAN
 双网络，使客户端经真实 MAC DNAT 到插件代理，验证名单域名解密入库、非名单
 SNI 原始直通且不入库、80 端口、CA 下载与权限、`$httpClient` 向 LAN 与路由器
 回环接收端上报、IIFE 返回值写入 `script_runs.result`、回调错误写入
 `script_runs.error`、`$persistentStore`、MCP、热更新延迟、连续流量零断连和
-进程 SIGKILL fail-open；0.2.18 起还验证 LuCI 会话与 MCP Bearer Token 鉴权矩阵。
+进程 SIGKILL fail-open；0.2.19 起还验证 LuCI 会话与 MCP Bearer Token 鉴权矩阵。
 鉴权矩阵包括：新装默认 `auth_enabled=1`、未配置 MCP token 时拒绝、两种凭据
 不能互替、通用 401 不泄露信息，以及 MCP token 热轮换。
 详细数据、限制与未验证项见 [REPORT.md](REPORT.md)。

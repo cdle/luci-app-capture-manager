@@ -1,3 +1,7 @@
+## 0.2.14-r1 - 2026-12-28
+
+- Service/capture/storage status cards only show on the Overview tab.
+
 ## 0.2.13-r1 - 2026-12-28
 
 - Overview: CA certificate install section with QR code and per-platform steps; LAN CA download endpoint on MCP port + 1 (public certificate only).

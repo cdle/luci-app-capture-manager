@@ -1257,6 +1257,7 @@ return view.extend({
     async function show(tab) {
       const generation = ++renderGeneration;
       currentTab = tab;
+      statusCards.style.display = tab === 'overview' ? '' : 'none';
       for (const node of tabs.querySelectorAll('[data-tab]')) {
         const active = node.dataset.tab === tab;
         node.classList.toggle('cm-active', active);

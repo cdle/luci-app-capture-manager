@@ -116,7 +116,7 @@ tools/
   verify.sh, lint-js.mjs      # native Go/JS checks
   migrate/                    # policy/history migration importer and steps
   po2lmo/                     # vendored LuCI build tool (Apache-2.0)
-dist/current/                 # built 0.2.13-r1 packages and SHA256SUMS
+dist/current/                 # built 0.2.14-r1 packages and SHA256SUMS
 evidence/                     # local acceptance logs/screenshots (not package data)
 ```
 
@@ -135,9 +135,9 @@ unsigned; use your own package signing for an untrusted distribution channel.
 cd dist/current/aarch64_generic   # or x86_64
 sha256sum -c SHA256SUMS
 apk add --allow-untrusted \
-  ./capture-manager-0.2.13-r1.apk \
-  ./luci-app-capture-manager-0.2.13-r1.apk \
-  ./luci-i18n-capture-manager-zh-cn-0.2.13-r1.apk
+  ./capture-manager-0.2.14-r1.apk \
+  ./luci-app-capture-manager-0.2.14-r1.apk \
+  ./luci-i18n-capture-manager-zh-cn-0.2.14-r1.apk
 ```
 
 The offline equivalent uses `--no-network --repositories-file /dev/null` and
@@ -472,7 +472,7 @@ see REPORT.md):
 ```sh
 QEMU_RESERVED_VA=64G node tools/smoke.mjs arm64
 node tools/smoke.mjs amd64
-CM_EVIDENCE_DIR="$PWD/evidence/luci-0.2.13" NODE_PATH=/path/to/playwright-core/node_modules \
+CM_EVIDENCE_DIR="$PWD/evidence/luci-0.2.14" NODE_PATH=/path/to/playwright-core/node_modules \
   node tools/luci-smoke.mjs
 ```
 
@@ -481,7 +481,7 @@ creates a test DHCP lease, opens the Simplified Chinese page, and checks
 LAN-device auto-fill, domain suggestion groups (existing, presets, recent flow
 hosts), editable presets persistence, light/dark theme switching, mobile
 overflow, auth controls and settings confirmation. Screenshots are written to
-`evidence/luci-0.2.13/`.
+`evidence/luci-0.2.14/`.
 
 Real chain check (privileged Docker, two isolated bridge networks, real APK
 installed in OpenWrt x86_64 rootfs, client MAC DNAT to installed proxy,
@@ -497,7 +497,7 @@ raw passthrough with no stored flow, CA download/perms, `$httpClient` reports to
 both a LAN receiver and a router-loopback receiver, IIFE return strings in
 `script_runs.result`, callback errors in `script_runs.error`, `$persistentStore`,
 MCP queries, port 80 DNAT, hot domain/device/capture changes, graceful
-stop/start continuity, policy-effect latency, SIGKILL fail-open, and the 0.2.13
+stop/start continuity, policy-effect latency, SIGKILL fail-open, and the 0.2.14
 authentication matrix: shipped default `auth_enabled=1`, MCP deny without a
 token, LuCI session vs. Bearer token separation, uniform 401 bodies and hot
 token rotation. Recorded

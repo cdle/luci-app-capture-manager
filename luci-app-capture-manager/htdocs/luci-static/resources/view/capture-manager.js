@@ -2,6 +2,7 @@
 'require view';
 'require rpc';
 'require uci';
+'require uqr';
 
 const configName = 'capture-manager';
 const declare = (method, params) => {
@@ -587,12 +588,48 @@ return view.extend({
         el('li', _('Install the CA certificate on that device and trust it.')),
         el('li', _('Open the captured app or site, then check flow records here.'))
       );
+      const certPort = Number(status && status.port || 18090) + 1;
+      const certURL = 'http://' + window.location.hostname + ':' + certPort + '/capture-manager-ca.pem';
+      const qrBox = el('div', null, 'cm-qr');
+      try {
+        qrBox.innerHTML = uqr.renderSVG(certURL, {pixelSize: 6, whiteColor: 'white', blackColor: 'black'});
+      } catch {
+        qrBox.append(el('span', certURL, 'cm-muted'));
+      }
+      const iosSteps = el('ol', null, 'cm-steps');
+      iosSteps.append(
+        el('li', _('Scan the QR code with the camera and download the profile.')),
+        el('li', _('Settings → General → VPN & Device Management: install the profile.')),
+        el('li', _('Settings → General → About → Certificate Trust Settings: enable full trust for Capture Manager.'))
+      );
+      const androidSteps = el('ol', null, 'cm-steps');
+      androidSteps.append(
+        el('li', _('Scan the QR code and download the certificate file.')),
+        el('li', _('Settings → Security → Encryption & credentials → Install a certificate → CA certificate.')),
+        el('li', _('Note: Android apps may not trust user-installed CAs by default.'))
+      );
+      const certSection = group('cm-cert',
+        group('cm-cert-main',
+          qrBox,
+          group('cm-cert-text',
+            el('div', _('Scan with the device to download the capture CA certificate.')),
+            el('a', certURL, 'cm-cert-url')
+          )
+        ),
+        group('cm-cert-cols',
+          group('cm-cert-col', el('strong', 'iPhone / iPad'), iosSteps),
+          group('cm-cert-col', el('strong', 'Android'), androidSteps)
+        )
+      );
+      certSection.querySelector('.cm-cert-url').href = certURL;
       const blocks = [
         el('h3', _('Overview')),
         cards,
         quick,
         el('h3', _('Getting started')),
-        steps
+        steps,
+        el('h3', _('Install CA certificate on device')),
+        certSection
       ];
       if (flows.length) {
         const list = el('div', null, 'cm-list');

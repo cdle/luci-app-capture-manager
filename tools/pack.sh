@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-version=0.2.12-r1
+version=0.2.13-r1
 mkdir -p out backend/usr/sbin backend/etc/config backend/etc/init.d backend/usr/libexec/rpcd \
   frontend/www translation/usr/lib/lua/luci/i18n translation/etc/uci-defaults
 cp service backend/usr/sbin/capture-manager
@@ -73,7 +73,7 @@ EOF
     "$@" --files "$dir" --output "out/$name-$version.apk" >&2
 }
 pack backend capture-manager "$1" 'procd rpcd uci ubus ca-bundle firewall4 nftables-json'
-pack frontend luci-app-capture-manager noarch 'luci-base capture-manager'
+pack frontend luci-app-capture-manager noarch 'luci-base luci-lib-uqr capture-manager'
 pack translation luci-i18n-capture-manager-zh-cn noarch 'luci-app-capture-manager'
 cd out
 tar cf - ./*.apk

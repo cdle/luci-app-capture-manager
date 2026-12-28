@@ -1,3 +1,8 @@
+## 0.2.13-r1 - 2026-12-28
+
+- Overview: CA certificate install section with QR code and per-platform steps; LAN CA download endpoint on MCP port + 1 (public certificate only).
+- Fix Release workflow asset staging.
+
 ## 0.2.12-r1 - 2026-12-28
 
 - Fix Settings tab crash ("{} is not iterable") when flattening domain suggestions.

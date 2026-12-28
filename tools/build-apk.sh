@@ -6,7 +6,7 @@ case "${1:-arm64}" in
   amd64) arch=x86_64; target=amd64 ;;
   *) echo 'Usage: sh tools/build-apk.sh [arm64|amd64]' >&2; exit 2 ;;
 esac
-version=0.2.12-r1
+version=0.2.13-r1
 output=${OUT_DIR:-$PWD/dist/current/$arch}
 export LC_ALL=C SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798156800}
 image=alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
@@ -45,7 +45,7 @@ tar -C "$stage" -cf - pack.sh service files root htdocs capture-manager.zh-cn.lm
 tar -xf "$stage/result.tar" -C "$output"
 (
   cd "$output"
-  set -- capture-manager-0.2.12-r1.apk luci-app-capture-manager-0.2.12-r1.apk luci-i18n-capture-manager-zh-cn-0.2.12-r1.apk
+  set -- capture-manager-0.2.13-r1.apk luci-app-capture-manager-0.2.13-r1.apk luci-i18n-capture-manager-zh-cn-0.2.13-r1.apk
   wc -c "$@"
   shasum -a 256 "$@" > SHA256SUMS
   cat SHA256SUMS

@@ -416,3 +416,11 @@
 .cm-form h4 { margin:18px 0 8px; padding-top:12px; border-top:1px solid var(--border-color-medium, rgba(127,127,127,.3)); }
 .cm-form h4:first-child { border-top:0; padding-top:0; margin-top:4px; }
 .cm-item details summary { cursor:pointer; color:var(--text-color-medium); margin-top:6px; }
+.cm-cert { border: 1px solid var(--border-color-medium, rgba(127,127,127,.35)); border-radius: 8px; padding: 14px; background: var(--background-color-low, rgba(127,127,127,.07)); }
+.cm-cert-main { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.cm-qr { background: #fff; padding: 8px; border-radius: 6px; line-height: 0; }
+.cm-qr svg { width: 168px; height: 168px; }
+.cm-cert-text { display: flex; flex-direction: column; gap: 8px; min-width: 200px; flex: 1; }
+.cm-cert-url { word-break: break-all; }
+.cm-cert-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+@media (max-width: 700px) { .cm-cert-cols { grid-template-columns: 1fr; } }

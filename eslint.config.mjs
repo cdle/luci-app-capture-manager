@@ -16,7 +16,7 @@ export default [
       parserOptions: {ecmaFeatures: {globalReturn: true}},
       globals: {
         window: 'readonly', document: 'readonly', URL: 'readonly', Blob: 'readonly',
-        TextEncoder: 'readonly', Uint8Array: 'readonly', rpc: 'readonly',
+        TextEncoder: 'readonly', Uint8Array: 'readonly', rpc: 'readonly', uqr: 'readonly',
         L: 'readonly', _: 'readonly', view: 'readonly', E: 'readonly'
       }},
     rules: {'no-unused-vars': ['error', {args: 'none'}]}

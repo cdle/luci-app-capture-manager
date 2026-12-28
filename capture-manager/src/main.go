@@ -223,11 +223,12 @@ func publicCaptureCA() string { return publicCAFile(captureCert) }
 func publicDatabaseCA() string { return publicCAFile(postgresCAPath) }
 
 type app struct {
-	state    *engine
-	settings atomic.Pointer[config]
-	proxy    *proxyManager
-	firewall *nftablesManager
-	instance string
+	state     *engine
+	settings  atomic.Pointer[config]
+	proxy     *proxyManager
+	firewall  *nftablesManager
+	authority *certificateAuthority
+	instance  string
 
 	runtimeMu sync.Mutex
 	shutting  atomic.Bool
@@ -387,6 +388,30 @@ func (service *app) api(writer http.ResponseWriter, incoming *http.Request) {
 	json.NewEncoder(writer).Encode(result)
 }
 
+// certHandler serves only the public capture CA certificate so LAN devices
+// can install it by scanning a QR code, like mitmproxy's mitm.it page.
+// The CA public certificate is not a secret; the private key never leaves
+// the router. Everything else is 404.
+func (service *app) certHandler() http.Handler {
+	return http.HandlerFunc(func(writer http.ResponseWriter, incoming *http.Request) {
+		if incoming.Method != http.MethodGet ||
+			(incoming.URL.Path != "/capture-manager-ca.pem" && incoming.URL.Path != "/capture-manager-ca.crt") {
+			http.NotFound(writer, incoming)
+			return
+		}
+		if service.authority == nil || service.authority.certificate == nil {
+			http.Error(writer, "certificate unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		pemBytes := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: service.authority.certificate.Raw})
+		writer.Header().Set("Content-Type", "application/x-x509-ca-cert")
+		writer.Header().Set("Content-Disposition", "attachment; filename=capture-manager-ca.pem")
+		writer.Header().Set("Cache-Control", "no-store")
+		writer.Header().Set("X-Content-Type-Options", "nosniff")
+		_, _ = writer.Write(pemBytes)
+	})
+}
+
 func (service *app) handler() http.Handler {
 	mcp := service.mcpHandler()
 	return http.HandlerFunc(func(writer http.ResponseWriter, incoming *http.Request) {
@@ -507,7 +532,7 @@ func serve() error {
 		return err
 	}
 	state.runtime.httpClient = newScriptHTTPClient(nil)
-	service := &app{state: state, instance: cfg.Revision}
+	service := &app{state: state, authority: authority, instance: cfg.Revision}
 	service.settings.Store(&cfg)
 	if err := os.MkdirAll(filepath.Dir(captureLog), 0700); err != nil {
 		return err
@@ -542,6 +567,16 @@ func serve() error {
 	exited := make(chan error, 2)
 	go func() { exited <- admin.Serve(control) }()
 	go func() { exited <- web.Serve(public) }()
+	if portNumber, err := strconv.Atoi(cfg.Port); err == nil && portNumber > 0 && portNumber < 65535 {
+		certListener, err := net.Listen("tcp4", "0.0.0.0:"+strconv.Itoa(portNumber+1))
+		if err != nil {
+			log.Printf("capture CA download listener unavailable: %v", err)
+		} else {
+			defer certListener.Close()
+			certServer := &http.Server{Handler: service.certHandler(), ReadTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 15 * time.Second, MaxHeaderBytes: 8192}
+			go func() { _ = certServer.Serve(certListener) }()
+		}
+	}
 
 	if os.Getenv("CM_GUARD") == "1" {
 		_ = os.Remove(heartbeatPath)

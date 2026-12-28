@@ -1,13 +1,13 @@
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=0.2.12
+PKG_VERSION:=0.2.13
 PKG_RELEASE:=1
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Capture Manager Contributors
 LUCI_TITLE:=LuCI support for Capture Manager
-LUCI_DEPENDS:=+luci-base +capture-manager
+LUCI_DEPENDS:=+luci-base +luci-lib-uqr +capture-manager
 LUCI_PKGARCH:=all
 
 define Package/luci-app-capture-manager/postinst

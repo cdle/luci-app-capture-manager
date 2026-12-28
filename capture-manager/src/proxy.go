@@ -432,11 +432,7 @@ func (manager *proxyManager) serveTracked(server *http.Server, connection net.Co
 	tracked := newTrackingConn(connection)
 	listener := newOneConnectionListener(tracked)
 	_ = server.Serve(listener)
-	select {
-	case <-tracked.done:
-	case <-time.After(idleTimeout):
-		_ = tracked.Close()
-	}
+	<-tracked.done
 }
 
 func (manager *proxyManager) forwardRaw(connection net.Conn, reader *bufio.Reader, prefix []byte, target string, fallbackHost ...string) {
@@ -549,7 +545,11 @@ func (manager *proxyManager) passHTTP(writer http.ResponseWriter, incoming *http
 }
 
 func (manager *proxyManager) recordFlow(event *flow) {
-	go manager.storeFlow(event)
+	manager.scripts.Add(1)
+	go func() {
+		defer manager.scripts.Done()
+		manager.storeFlow(event)
+	}()
 }
 
 func (manager *proxyManager) storeFlow(event *flow) {
@@ -821,12 +821,13 @@ func relayBuffered(client net.Conn, clientReader io.Reader, upstream net.Conn) {
 func (manager *proxyManager) rewriteRequest(item device, host, scheme string, incoming *http.Request) {
 	var body []byte
 	if incoming.Body != nil && incoming.ContentLength >= 0 && incoming.ContentLength <= bodyStoreLimit {
-		body, _ = io.ReadAll(io.LimitReader(incoming.Body, bodyStoreLimit+1))
-		incoming.Body.Close()
-		if int64(len(body)) > bodyStoreLimit {
-			incoming.Body = io.NopCloser(bytes.NewReader(body))
+		var readErr error
+		body, readErr = io.ReadAll(io.LimitReader(incoming.Body, bodyStoreLimit+1))
+		if readErr != nil || int64(len(body)) > bodyStoreLimit {
+			incoming.Body = io.NopCloser(io.MultiReader(bytes.NewReader(body), incoming.Body))
 			return
 		}
+		incoming.Body.Close()
 	}
 	event := newFlow(item.ID, host, incoming.Method, incoming.URL.RequestURI(), 0,
 		incoming.Header, http.Header{}, string(body), "")
@@ -874,11 +875,12 @@ func (manager *proxyManager) rewriteResponse(item device, host string, incoming 
 		return
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, bodyStoreLimit+1))
-	response.Body.Close()
 	if err != nil || int64(len(body)) > bodyStoreLimit {
-		response.Body = io.NopCloser(bytes.NewReader(body))
+		// Never truncate: splice the buffered prefix back onto the stream.
+		response.Body = io.NopCloser(io.MultiReader(bytes.NewReader(body), response.Body))
 		return
 	}
+	response.Body.Close()
 	event := newFlow(item.ID, host, incoming.Method, incoming.URL.RequestURI(), response.StatusCode,
 		incoming.Header, response.Header, "", string(body))
 	event.Decrypted = true
@@ -897,8 +899,8 @@ func (manager *proxyManager) rewriteResponse(item device, host string, incoming 
 	if text, ok := done["body"].(string); ok {
 		body = []byte(text)
 	}
-	if status, ok := done["status"].(float64); ok && int(status) >= 100 && int(status) < 600 {
-		response.StatusCode = int(status)
+	if status, ok := doneStatus(done); ok && status >= 100 && status < 600 {
+		response.StatusCode = status
 		response.Status = fmt.Sprintf("%d %s", response.StatusCode, http.StatusText(response.StatusCode))
 	}
 	response.Header.Del("Content-Encoding")

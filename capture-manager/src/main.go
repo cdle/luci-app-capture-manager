@@ -694,8 +694,7 @@ var rpcWriteSchema = map[string]map[string]string{
 	},
 	"update_script": {
 		"script_id": "Integer", "name": "String", "code": "String", "device_ids": "String",
-		"domains": "String", "enabled": "Boolean",
-	},
+		"domains": "String", "enabled": "Boolean", "type": "String"},
 	"delete_script": {"script_id": "Integer"},
 	"apply":         {},
 	"restart":       {},
@@ -799,7 +798,7 @@ func summarizeScripts(raw json.RawMessage) any {
 	scripts := make([]map[string]json.RawMessage, 0, len(*payload.Scripts))
 	for _, item := range *payload.Scripts {
 		summary := map[string]json.RawMessage{}
-		for _, key := range []string{"id", "name", "device_ids", "domains", "enabled"} {
+		for _, key := range []string{"id", "name", "device_ids", "domains", "enabled", "type"} {
 			if value, ok := item[key]; ok {
 				summary[key] = value
 			}

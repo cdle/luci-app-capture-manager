@@ -311,8 +311,11 @@ func (db *store) flows(ctx context.Context, args request) ([]flow, error) {
 			add(bound.clause, stamp.UnixMilli())
 		}
 	}
-	query := `SELECT id,device_id,host,created_at,method,path,status,request_headers,response_headers,request_body,response_body,fixture,decrypted
-		FROM flows WHERE ` + strings.Join(conditions, " AND ")
+	columns := "id,device_id,host,created_at,method,path,status,request_headers,response_headers,substr(request_body,1,2048),substr(response_body,1,2048),fixture,decrypted"
+	if args.FlowID != 0 {
+		columns = "id,device_id,host,created_at,method,path,status,request_headers,response_headers,request_body,response_body,fixture,decrypted"
+	}
+	query := `SELECT ` + columns + ` FROM flows WHERE ` + strings.Join(conditions, " AND ")
 	rows, err := db.QueryContext(ctx, query+fmt.Sprintf(" ORDER BY id DESC LIMIT %d", limit(args.Limit)), values...)
 	if err != nil {
 		return nil, err
@@ -339,6 +342,9 @@ func (db *store) insertFlow(ctx context.Context, item *flow) error {
 	// valid-UTF8 rendering, like mitmproxy showing raw bytes lossily.
 	item.RequestBody = strings.ToValidUTF8(item.RequestBody, "�")
 	item.ResponseBody = strings.ToValidUTF8(item.ResponseBody, "�")
+	item.Path = strings.ToValidUTF8(item.Path, "�")
+	item.Host = strings.ToValidUTF8(item.Host, "�")
+	item.Method = strings.ToValidUTF8(item.Method, "�")
 	requestHeaders, _ := json.Marshal(item.RequestHeaders)
 	responseHeaders, _ := json.Marshal(item.ResponseHeaders)
 	return db.QueryRowContext(ctx, `INSERT INTO flows

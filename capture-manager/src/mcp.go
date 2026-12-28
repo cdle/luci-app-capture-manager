@@ -20,14 +20,14 @@ var tools = []struct{ name, description, fields string }{
 	{"get_policy", "Read devices and current policy revision", ""},
 	{"get_status", "Read capture, proxy and firewall status", ""},
 	{"list_scripts", "List saved JavaScript capture scripts", ""},
-	{"create_script", "Validate and store a flow script", "name! code! domains device_ids enabled"},
-	{"update_script", "Validate and hot-update a flow script", "script_id! name code domains device_ids enabled"},
+	{"create_script", "Validate and store a flow script", "name! code! domains device_ids enabled type"},
+	{"update_script", "Validate and hot-update a flow script", "script_id! name code domains device_ids enabled type"},
 	{"delete_script", "Delete a script and its private persistent store", "script_id!"},
 	{"list_script_runs", "List recent script runs", "script_id limit"},
 }
 
 func (service *app) mcpHandler() http.Handler {
-	svc := server.NewMCPServer("capture-manager", "0.2.4", server.WithToolCapabilities(false))
+	svc := server.NewMCPServer("capture-manager", "0.2.21", server.WithToolCapabilities(false))
 	for _, tool := range tools {
 		options := []mcp.ToolOption{mcp.WithDescription(tool.description)}
 		for _, field := range strings.Fields(tool.fields) {

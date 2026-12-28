@@ -166,7 +166,7 @@ func getOriginalDestination(descriptor uintptr) (string, error) {
 	// the v4 call on a v6 socket returns an error, and vice versa.
 	var size uint32 = 40
 	response := make([]byte, size)
-	if errno := getsockopt(int(descriptor), 41, 80, &response[0], &size); errno == 0 && size >= 28 {
+	if errno := getsockopt(int(descriptor), 41, 80, &response[0], &size); errno == 0 && size >= 28 && response[0] == 10 && response[1] == 0 {
 		port := int(response[2])<<8 | int(response[3])
 		address := net.IP(response[8:24]).String()
 		return net.JoinHostPort(address, fmt.Sprint(port)), nil

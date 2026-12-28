@@ -31,7 +31,7 @@ func newScriptHTTPClient(rootCAs *x509.CertPool) *scriptHTTPClient {
 	// destinations here; old capture-manager allowed all http/https targets.
 	dialer := &net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}
 	transport := &http.Transport{
-		Proxy: nil, ForceAttemptHTTP2: false, MaxIdleConns: 16, MaxIdleConnsPerHost: 2,
+		Proxy: nil, ForceAttemptHTTP2: true, MaxIdleConns: 16, MaxIdleConnsPerHost: 2,
 		IdleConnTimeout: 30 * time.Second, TLSHandshakeTimeout: 5 * time.Second,
 		TLSClientConfig: &tls.Config{RootCAs: rootCAs, MinVersion: tls.VersionTLS12},
 		DialContext:     dialer.DialContext,

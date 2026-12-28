@@ -467,7 +467,22 @@ func applyRewrite(event *flow, kind string, done map[string]any) {
 	if url, ok := done["url"].(string); ok && kind == "http-request" {
 		event.Path = url
 	}
-	if status, ok := done["status"].(float64); ok && kind == "http-response" {
-		event.Status = int(status)
+	if kind == "http-response" {
+		switch status := done["status"].(type) {
+		case int64:
+			event.Status = int(status)
+		case float64:
+			event.Status = int(status)
+		}
 	}
+}
+
+func doneStatus(done map[string]any) (int, bool) {
+	switch status := done["status"].(type) {
+	case int64:
+		return int(status), true
+	case float64:
+		return int(status), true
+	}
+	return 0, false
 }

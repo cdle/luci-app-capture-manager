@@ -1,3 +1,7 @@
+## 0.2.20-r1 - 2026-12-28
+
+- Cache upstream Transports per target/host (keep-alive and HTTP/2 reuse across connections); flow storage moved off the response path.
+
 ## 0.2.19-r1 - 2026-12-28
 
 - Do not drop connections when SO_ORIGINAL_DST is refused (some IPv6 conntrack entries); fall back to dialing the SNI/Host name.

@@ -44,11 +44,13 @@ type deviceListener struct {
 }
 
 type proxyManager struct {
-	engine    *engine
-	authority *certificateAuthority
-	basePort  int
-	logger    *log.Logger
-	logFile   *os.File
+	transportsMu sync.Mutex
+	transports   map[string]*http.Transport
+	engine       *engine
+	authority    *certificateAuthority
+	basePort     int
+	logger       *log.Logger
+	logFile      *os.File
 
 	mu        sync.Mutex
 	listeners map[int64]*deviceListener
@@ -108,7 +110,26 @@ func (manager *proxyManager) transport() *http.Transport {
 	return proxyTransport(nil)
 }
 
+// transportFor caches one Transport per (target, host) so upstream
+// keep-alive and HTTP/2 multiplexing survive across client connections.
+// Previously every connection built a fresh Transport and closed its idle
+// connections on exit, forcing a new TCP+TLS handshake per request.
 func (manager *proxyManager) transportFor(target, tlsHost string) *http.Transport {
+	key := target + "|" + tlsHost
+	manager.transportsMu.Lock()
+	defer manager.transportsMu.Unlock()
+	if manager.transports == nil {
+		manager.transports = map[string]*http.Transport{}
+	}
+	if cached, found := manager.transports[key]; found {
+		return cached
+	}
+	if len(manager.transports) >= 256 {
+		for name, stale := range manager.transports {
+			stale.CloseIdleConnections()
+			delete(manager.transports, name)
+		}
+	}
 	transport := manager.transport()
 	transport.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
 		destination := target
@@ -121,6 +142,7 @@ func (manager *proxyManager) transportFor(target, tlsHost string) *http.Transpor
 		transport.TLSClientConfig = transport.TLSClientConfig.Clone()
 		transport.TLSClientConfig.ServerName = tlsHost
 	}
+	manager.transports[key] = transport
 	return transport
 }
 
@@ -373,7 +395,6 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 	}
 	_ = wrapped.SetDeadline(time.Time{})
 	transport := manager.transportFor(target, host)
-	defer transport.CloseIdleConnections()
 	handler := manager.interceptor(item, host, target, transport)
 	if wrapped.ConnectionState().NegotiatedProtocol == "h2" {
 		h2 := &http2.Server{IdleTimeout: idleTimeout, MaxReadFrameSize: headerLimit}
@@ -397,7 +418,6 @@ func (manager *proxyManager) handleHTTP(connection net.Conn, reader *bufio.Reade
 	}
 	_ = connection.SetDeadline(time.Time{})
 	transport := manager.transportFor(target, "")
-	defer transport.CloseIdleConnections()
 	server := &http.Server{
 		Handler:           manager.interceptor(item, "", target, transport),
 		ReadHeaderTimeout: requestTimeout,
@@ -529,6 +549,10 @@ func (manager *proxyManager) passHTTP(writer http.ResponseWriter, incoming *http
 }
 
 func (manager *proxyManager) recordFlow(event *flow) {
+	go manager.storeFlow(event)
+}
+
+func (manager *proxyManager) storeFlow(event *flow) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := manager.engine.db.insertFlow(ctx, event); err != nil {

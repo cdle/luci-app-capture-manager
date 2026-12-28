@@ -36,8 +36,9 @@ const (
 )
 
 type deviceListener struct {
-	listener net.Listener
-	port     int
+	listener  net.Listener
+	listener6 net.Listener
+	port      int
 }
 
 type proxyManager struct {
@@ -108,7 +109,7 @@ func (manager *proxyManager) transport() *http.Transport {
 func (manager *proxyManager) transportFor(target, tlsHost string) *http.Transport {
 	transport := manager.transport()
 	transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
-		return (&net.Dialer{Timeout: upstreamTimeout, KeepAlive: 30 * time.Second}).DialContext(ctx, "tcp4", target)
+		return (&net.Dialer{Timeout: upstreamTimeout, KeepAlive: 30 * time.Second}).DialContext(ctx, "tcp", target)
 	}
 	if tlsHost != "" {
 		transport.TLSClientConfig = transport.TLSClientConfig.Clone()
@@ -163,7 +164,14 @@ func (manager *proxyManager) prepare(devices []device, paused bool) map[int64]in
 			manager.logger.Printf("listener unavailable device=%d port=%d error=%v", id, port, err)
 			continue
 		}
-		manager.listeners[id] = &deviceListener{listener: listener, port: port}
+		entry := &deviceListener{listener: listener, port: port}
+		if listener6, err6 := net.Listen("tcp6", net.JoinHostPort("::1", strconv.Itoa(port))); err6 == nil {
+			entry.listener6 = listener6
+			go manager.serveDevice(id, listener6)
+		} else {
+			manager.logger.Printf("ipv6 listener unavailable device=%d port=%d error=%v", id, port, err6)
+		}
+		manager.listeners[id] = entry
 		manager.slots[id] = slot
 		manager.devices[id] = item
 		go manager.serveDevice(id, listener)
@@ -200,6 +208,9 @@ func (manager *proxyManager) prune(devices []device, paused bool) {
 	manager.mu.Unlock()
 	for _, entry := range retired {
 		_ = entry.listener.Close()
+		if entry.listener6 != nil {
+			_ = entry.listener6.Close()
+		}
 	}
 }
 
@@ -229,6 +240,9 @@ func (manager *proxyManager) close() {
 	manager.mu.Unlock()
 	for _, entry := range open {
 		_ = entry.listener.Close()
+		if entry.listener6 != nil {
+			_ = entry.listener6.Close()
+		}
 	}
 }
 
@@ -404,7 +418,7 @@ func (manager *proxyManager) serveTracked(server *http.Server, connection net.Co
 }
 
 func (manager *proxyManager) forwardRaw(connection net.Conn, reader *bufio.Reader, prefix []byte, target string) {
-	upstream, err := net.DialTimeout("tcp4", target, upstreamTimeout)
+	upstream, err := net.DialTimeout("tcp", target, upstreamTimeout)
 	if err != nil {
 		manager.errors.Add(1)
 		manager.logger.Printf("passthrough dial failed error=%v", err)

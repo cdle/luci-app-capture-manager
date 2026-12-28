@@ -133,6 +133,12 @@ func buildNFTRules(devices []device, ports map[int64]int, lanInterface string, p
 			result = append(result, nftRule{
 				Key: key, Comment: key, Line: line, DeviceID: item.ID, MAC: normalized, Port: port,
 			})
+			key6 := fmt.Sprintf("%sv6-%d-%s-%d", nftPrefix, item.ID, compact, port)
+			line6 := fmt.Sprintf(`iifname "%s" ether saddr %s meta nfproto ipv6 meta l4proto tcp tcp dport { 80, 443 } dnat ip6 to [::1]:%d comment "%s"`,
+				lanInterface, normalized, port, key6)
+			result = append(result, nftRule{
+				Key: key6, Comment: key6, Line: line6, DeviceID: item.ID, MAC: normalized, Port: port,
+			})
 		}
 	}
 	sort.Slice(result, func(i, j int) bool { return result[i].Key < result[j].Key })

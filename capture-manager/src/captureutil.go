@@ -161,8 +161,17 @@ func (body *recordingBody) Close() error {
 }
 
 func getOriginalDestination(descriptor uintptr) (string, error) {
+	// SO_ORIGINAL_DST (80) at SOL_IP for IPv4, IP6T_SO_ORIGINAL_DST (80)
+	// at IPPROTO_IPV6 (41) for IPv6. Try IPv6 first when the socket is v6:
+	// the v4 call on a v6 socket returns an error, and vice versa.
 	var size uint32 = 40
 	response := make([]byte, size)
+	if errno := getsockopt(int(descriptor), 41, 80, &response[0], &size); errno == 0 && size >= 28 {
+		port := int(response[2])<<8 | int(response[3])
+		address := net.IP(response[8:24]).String()
+		return net.JoinHostPort(address, fmt.Sprint(port)), nil
+	}
+	size = 40
 	if errno := getsockopt(int(descriptor), 0, 80, &response[0], &size); errno != 0 {
 		return "", errno
 	}

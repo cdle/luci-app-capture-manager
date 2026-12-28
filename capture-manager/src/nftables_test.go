@@ -53,11 +53,11 @@ func TestBuildNFTRules(t *testing.T) {
 		{ID: 4, Enabled: true, MACs: []string{"02:00:00:00:00:05"}, Domains: nil},
 	}
 	rules := buildNFTRules(devices, map[int64]int{1: 28180, 2: 28181, 3: 28182, 4: 28183}, "br-lan", false)
-	if len(rules) != 2 {
-		t.Fatalf("expected two per-MAC rules, got %#v", rules)
+	if len(rules) != 4 {
+		t.Fatalf("expected v4+v6 per-MAC rules, got %#v", rules)
 	}
 	for _, rule := range rules {
-		if rule.DeviceID != 1 || rule.Port != 28180 || !strings.Contains(rule.Line, "dnat ip to 127.0.0.1:28180") ||
+		if rule.DeviceID != 1 || rule.Port != 28180 || !(strings.Contains(rule.Line, "dnat ip to 127.0.0.1:28180") || strings.Contains(rule.Line, "dnat ip6 to [::1]:28180")) ||
 			!strings.Contains(rule.Line, `tcp dport { 80, 443 }`) || !strings.Contains(rule.Line, `iifname "br-lan"`) {
 			t.Fatalf("unexpected rule: %#v", rule)
 		}
@@ -93,7 +93,7 @@ func TestNFTInitialApplyIsOneAtomicBatch(t *testing.T) {
 		}
 	}
 	status := manager.Status()
-	if !status.Active || status.Rules != 1 || status.Devices != 1 {
+	if !status.Active || status.Rules != 2 || status.Devices != 1 {
 		t.Fatalf("unexpected status: %+v", status)
 	}
 }

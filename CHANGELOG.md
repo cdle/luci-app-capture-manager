@@ -1,3 +1,7 @@
+## 0.2.17-r1 - 2026-12-28
+
+- IPv6 capture: ip6 DNAT rules, [::1] listeners, IPv6 original-destination and dual-stack upstream dial.
+
 ## 0.2.16-r1 - 2026-12-28
 
 - Binary response bodies no longer fail flow storage (valid-UTF8 rendering); header limit 16 KiB to 64 KiB; stored body sample 8 KiB to 1 MiB.

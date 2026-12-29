@@ -379,6 +379,15 @@ private persistent store and inspect real flow headers/body. Only install
 scripts you have reviewed, and do not put credentials in script source or
 examples.
 
+## Rewrite scripts
+
+Scripts have a type: observe (default, runs after capture), `http-request`
+and `http-response` (Shadowrocket-style, synchronous in the forwarding
+path). Rewrite scripts see `$request` / `$response` and return changes via
+`$done({headers, body, url})` / `$done({headers, body, status})`. They run
+with a 3-second timeout and a 1 MiB body cap; on timeout, error or oversize
+the original traffic is forwarded unchanged (fail-open).
+
 ## Retention and memory guardrails
 
 - Default retention is 100 days (configurable `1..3650`). Cleanup runs on
@@ -386,7 +395,7 @@ examples.
   when its script is deleted.
 - Query APIs cap results at the latest 500 records.
 - Response bodies above 1 MiB are streamed to the client without being cached
-  in memory or stored; stored body samples are capped at 8 KiB.
+  in memory or stored; stored body samples are capped at 1 MiB; flow list queries return a 2 KiB body preview, full bodies come from the single-flow query.
 - The proxy does not run `mitmweb`; there is no browser-based proxy UI.
 - `procd` sets `GOMEMLIMIT` (`96MiB` manager, `32MiB` watchdog) and
   `GOMAXPROCS=2`. These are Go runtime guidance, not a hard total memory cap.
@@ -417,8 +426,9 @@ there is no mitmproxy/Python runtime dependency.
 - Default: service disabled, capture disabled, authentication enabled, no
   configured devices.
 - Only explicitly configured MACs/domains are selected; other traffic is not
-  re-signed. IPv4 TCP 80/443 is DNATed; IPv6/UDP/QUIC bypass the capture path
-  directly and are not broken.
+  re-signed. IPv4 and IPv6 TCP 80/443 are DNATed for configured devices; UDP/QUIC
+  bypasses the capture path directly and is not broken. HTTP/2 is supported
+  on both sides.
 - CA private key mode `0600`; directory `0700`; public CA is downloadable,
   private key is not.
 - The LuCI UI is protected by LuCI login and its `read`/`write` ACLs. Complete

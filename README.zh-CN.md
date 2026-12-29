@@ -261,11 +261,18 @@ LuCI「服务 → Capture Manager」通过 rpcd/ubus 调用同一管理后端（
 可以读写私有持久存储并读取真实 flow 请求头/正文；请只安装已审查脚本，不要
 把凭据写入脚本或示例。
 
+## 改写脚本
+
+脚本分三种类型：旁观（默认，抓包后运行）、`http-request`、`http-response`
+（照小火箭式，同步在转发路径上）。改写脚本通过 `$request` / `$response`
+看数据，用 `$done({headers, body, url})` / `$done({headers, body, status})`
+返回修改。超时 3 秒、正文上限 1 MiB；超时/出错/超限时原样转发（fail-open）。
+
 ## 保留期与内存护栏
 
 - 默认保留 100 天（可配 1–3650），启动及每小时清理 `flows`、`script_runs`。
 - 查询最多返回最新 500 条。
-- 大于 1 MiB 的响应流式转发、不缓存不入库；入库正文采样上限 8 KiB。
+- 大于 1 MiB 的响应流式转发、不缓存不入库；入库正文采样上限 1 MiB；流量列表只返回 2 KiB 正文预览，全文走单条查询。
 - 不运行 mitmweb，无额外代理 Web UI。
 - `procd` 设置 `GOMEMLIMIT`（manager `96MiB`、watchdog `32MiB`）与
   `GOMAXPROCS=2`，是 Go 运行时指导值而非严格总内存硬上限。
@@ -290,7 +297,7 @@ LuCI「服务 → Capture Manager」通过 rpcd/ubus 调用同一管理后端（
 
 - 默认关闭服务、默认不抓包、默认无设备、默认开启鉴权；只抓管理员配置的 MAC
   与明确域名。
-- 未列域名按原始字节直通；IPv4 TCP 80/443 走抓包，IPv6/UDP/QUIC 直接绕过
+- 未列域名按原始字节直通；IPv4 与 IPv6 的 TCP 80/443 走抓包，双向支持 HTTP/2；UDP/QUIC 直接绕过
   抓包路径（不会被破坏）。
 - CA 私钥 `0600`、目录 `0700`，私钥不提供下载。
 - LuCI 界面由 LuCI 登录和 `read`/`write` ACL 保护；完整 flow 详情、脚本源码、

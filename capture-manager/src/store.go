@@ -350,7 +350,7 @@ func (db *store) insertFlow(ctx context.Context, item *flow) error {
 	return db.QueryRowContext(ctx, `INSERT INTO flows
 		(device_id,host,created_at,method,path,status,request_headers,response_headers,request_body,response_body,fixture,decrypted)
 		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`, item.DeviceID, item.Host, item.CreatedAt,
-		item.Method, item.Path, item.Status, string(requestHeaders), string(responseHeaders),
+		item.Method, item.Path, item.Status, strings.ToValidUTF8(string(requestHeaders), "�"), strings.ToValidUTF8(string(responseHeaders), "�"),
 		item.RequestBody, item.ResponseBody, item.Fixture, item.Decrypted).Scan(&item.ID)
 }
 

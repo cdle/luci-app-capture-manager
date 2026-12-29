@@ -397,7 +397,7 @@ func (manager *proxyManager) handleConnection(incoming net.Conn, item device) {
 	transport := manager.transportFor(target, host)
 	handler := manager.interceptor(item, host, target, transport)
 	if wrapped.ConnectionState().NegotiatedProtocol == "h2" {
-		h2 := &http2.Server{IdleTimeout: idleTimeout, MaxReadFrameSize: headerLimit}
+		h2 := &http2.Server{IdleTimeout: idleTimeout, ReadIdleTimeout: 30 * time.Second, PingTimeout: 15 * time.Second, MaxReadFrameSize: headerLimit}
 		h2.ServeConn(wrapped, &http2.ServeConnOpts{Handler: handler})
 		return
 	}

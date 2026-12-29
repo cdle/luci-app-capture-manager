@@ -27,7 +27,7 @@ var tools = []struct{ name, description, fields string }{
 }
 
 func (service *app) mcpHandler() http.Handler {
-	svc := server.NewMCPServer("capture-manager", "0.2.21", server.WithToolCapabilities(false))
+	svc := server.NewMCPServer("capture-manager", "0.2.22", server.WithToolCapabilities(false))
 	for _, tool := range tools {
 		options := []mcp.ToolOption{mcp.WithDescription(tool.description)}
 		for _, field := range strings.Fields(tool.fields) {

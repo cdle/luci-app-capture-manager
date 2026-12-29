@@ -1,3 +1,9 @@
+## 0.2.22-r1
+
+- HTTP/2 server read-idle ping (30s/15s) so stale client connections are
+  detected and closed instead of hanging app requests.
+- Header JSON sanitized to valid UTF-8 before storage.
+
 ## 0.2.21-r1 - 2026-12-28
 
 - Full code review fixes: rewrite oversize no longer truncates, flow list bodies capped at 2KB preview, script type in RPC/MCP schema, status rewrite int64, UTF8 sanitize path/host, original-destination family check, long-lived connections no longer killed at 75s, script $httpClient HTTP/2.
